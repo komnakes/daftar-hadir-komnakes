@@ -229,7 +229,7 @@
 
       <div id="admin-header-controls" class="hidden items-center gap-2 self-start md:self-center shrink-0 flex-wrap">
         <span id="sheet-sync-badge" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/15 border border-white/25 text-xs font-semibold text-emerald-100">
-          <span class="w-2 h-2 rounded-full bg-emerald-300"></span> Lokal
+          <span class="w-2 h-2 rounded-full bg-emerald-300"></span> Terhubung
         </span>
         <button type="button" onclick="undoLastAction()" id="btn-undo-admin" disabled class="px-3 py-2 rounded-xl bg-amber-400/90 disabled:opacity-40 text-gray-950 text-xs font-bold flex items-center gap-1.5"><i class="fa-solid fa-rotate-left"></i> Undo <span id="undo-count-badge" class="text-[10px] px-1.5 rounded-full bg-black/15">0</span></button>
         <button type="button" onclick="redoLastAction()" id="btn-redo-admin" disabled class="px-3 py-2 rounded-xl bg-sky-300/90 disabled:opacity-40 text-gray-950 text-xs font-bold flex items-center gap-1.5"><i class="fa-solid fa-rotate-right"></i> Redo <span id="redo-count-badge" class="text-[10px] px-1.5 rounded-full bg-black/15">0</span></button>
@@ -294,7 +294,7 @@
             <span class="text-[11px] sm:text-xs text-gray-700"><strong>Kendala Perangkat?</strong> Perangkat saya mengalami kendala untuk tanda tangan digital. Saya menyatakan dengan sebenar-benarnya hadir dalam kegiatan ini.</span>
           </label>
         </div>
-        <button type="submit" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-kemenkes-dark to-kemenkes-light text-white font-bold text-sm shadow-md flex items-center justify-center gap-2"><i class="fa-solid fa-paper-plane"></i> Kirim Daftar Hadir</button>
+        <button type="submit" id="btn-submit-absen" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-kemenkes-dark to-kemenkes-light text-white font-bold text-sm shadow-md flex items-center justify-center gap-2"><i class="fa-solid fa-paper-plane"></i> Kirim Daftar Hadir</button>
       </form>
     </section>
 
@@ -325,8 +325,9 @@
       <div id="admin-tab-rekap" class="space-y-4">
         <div class="bg-white rounded-2xl shadow-sm border border-emerald-100 p-4 sm:p-5">
           <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-4">
-            <div><h2 class="font-bold text-gray-900 text-base sm:text-lg">Riwayat & Rekap Daftar Hadir</h2><p class="text-xs text-gray-500">Export Excel menyertakan styling resmi, TTD digital, dan lampiran foto dokumentasi.</p></div>
+            <div><h2 class="font-bold text-gray-900 text-base sm:text-lg">Riwayat & Rekap Daftar Hadir</h2><p class="text-xs text-gray-500">Data tersinkron otomatis tiap 15 detik dari Google Sheets.</p></div>
             <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="sinkronkanDariSheet(false)" class="px-3 py-2 rounded-xl bg-sky-600 text-white text-xs font-bold hover:bg-sky-700"><i class="fa-solid fa-arrows-rotate mr-1"></i> Refresh Data</button>
               <button type="button" id="btn-demo-data" onclick="tambahDataDummy()" class="px-3 py-2 rounded-xl bg-kemenkes-soft text-kemenkes-dark border border-emerald-200 text-xs font-semibold">+ Demo</button>
               <button type="button" onclick="exportExcelStyled()" class="px-3.5 py-2 rounded-xl bg-emerald-700 text-white text-xs font-bold hover:bg-emerald-800"><i class="fa-solid fa-file-excel mr-1"></i> Export Excel</button>
               <button type="button" onclick="bukaModalPDFOptions()" class="px-3.5 py-2 rounded-xl bg-kemenkes-dark text-white text-xs font-bold hover:bg-black"><i class="fa-solid fa-file-pdf mr-1"></i> Export PDF / Cetak</button>
@@ -417,8 +418,8 @@
 
         <div class="bg-white rounded-2xl shadow-sm border border-emerald-100 p-5 space-y-3 self-start">
           <h3 class="font-bold text-gray-900 text-base flex items-center gap-2"><i class="fa-solid fa-cloud-arrow-up text-kemenkes"></i> Sinkronisasi Google Sheets</h3>
-          <p class="text-xs text-gray-500">Tempel URL Web App Apps Script (<code>/exec</code>) agar data tersimpan lintas perangkat.</p>
-          <input type="url" id="cfg-sheet-url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2 rounded-xl border border-gray-300 text-xs" />
+          <p class="text-xs text-gray-500">Sudah tertanam otomatis ke spreadsheet <strong>Daftar Hadir - KOMNAKES RSCM</strong>.</p>
+          <input type="url" id="cfg-sheet-url" class="w-full px-3 py-2 rounded-xl border border-gray-300 text-xs" />
           <div class="flex flex-wrap gap-2">
             <button type="button" onclick="simpanSheetUrl()" class="px-3.5 py-2 rounded-xl bg-kemenkes text-white text-xs font-bold">Simpan URL</button>
             <button type="button" onclick="tesKoneksiSheet()" class="px-3.5 py-2 rounded-xl border border-emerald-300 text-kemenkes-dark text-xs font-bold">Tes Koneksi</button>
@@ -493,16 +494,16 @@
   </div>
 
   <script>
-    const DEFAULT_SHEET_WEBAPP_URL = '';
+    const DEFAULT_SHEET_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbxF1GUu1aDKwJ--8sT6KqsJ7MM2HJS4649zcXHdrmGH6nNG383jGMAqANnpakCvdqN0/exec';
     const LS_KEYS = {
-      KEGIATAN_LIST: 'rscm_komnakes_kegiatan_list_v7',
-      ABSEN: 'rscm_komnakes_absen_v7',
-      LOGO: 'rscm_komnakes_logo_v7',
-      DOCS: 'rscm_komnakes_docs_v7',
-      LOGS: 'rscm_komnakes_logs_v7',
-      SHOW_DEMO: 'rscm_komnakes_show_demo_v7',
-      SHEET_URL: 'rscm_komnakes_sheet_url_v7',
-      ADMIN_PASS: 'rscm_komnakes_admin_pass_v7'
+      KEGIATAN_LIST: 'rscm_komnakes_kegiatan_list_v8',
+      ABSEN: 'rscm_komnakes_absen_v8',
+      LOGO: 'rscm_komnakes_logo_v8',
+      DOCS: 'rscm_komnakes_docs_v8',
+      LOGS: 'rscm_komnakes_logs_v8',
+      SHOW_DEMO: 'rscm_komnakes_show_demo_v8',
+      SHEET_URL: 'rscm_komnakes_sheet_url_v8',
+      ADMIN_PASS: 'rscm_komnakes_admin_pass_v8'
     };
     const DEFAULT_ADMIN_PASS = 'KOMNAKES2026';
     const DEFAULT_LOGO_SVG = `<svg viewBox="0 0 440 96" class="h-full w-full object-contain block" xmlns="http://www.w3.org/2000/svg"><g transform="translate(8,6)"><rect x="28" y="0" width="24" height="84" rx="12" fill="#00B5A5"/><rect x="0" y="30" width="80" height="24" rx="12" fill="#00B5A5"/><polygon points="40,42 74,14 74,70" fill="#C4D600"/></g><text x="104" y="45" font-family="Inter,Arial,sans-serif" font-size="38" font-weight="800" fill="#00B5A5">Kemenkes</text><text x="104" y="79" font-family="Inter,Arial,sans-serif" font-size="23" font-weight="700" fill="#006B68">RS Cipto Mangunkusumo</text></svg>`;
@@ -520,7 +521,7 @@
     ];
 
     let kegiatanList = [], selectedPesertaKegiatanId = null, dataAbsen = [], dataDocs = [], dataLogs = [];
-    let sheetApiUrl = '', showDemoButton = true, undoStack = [], redoStack = [];
+    let sheetApiUrl = DEFAULT_SHEET_WEBAPP_URL, showDemoButton = true, undoStack = [], redoStack = [];
     let tentCardThemeIdx = 0, tentCardBadgeTop = true, currentStatusFilter = 'ongoing';
     let isAdminLoggedIn = false, isAdminPreviewingPeserta = false, reminderSnoozedUntil = 0, qrInstance = null;
     let footerClickCount = 0, footerClickTimer = null, sigCanvas, sigCtx, isDrawing = false, hasSigned = false;
@@ -538,44 +539,70 @@
     function showConfirm(title, message, onConfirm) { const m = document.getElementById('custom-modal'); document.getElementById('modal-title').textContent = title; document.getElementById('modal-message').textContent = message; m.classList.remove('hidden'); m.classList.add('flex'); document.getElementById('modal-cancel').onclick = tutupCustomModal; document.getElementById('modal-confirm').onclick = () => { tutupCustomModal(); onConfirm(); }; }
 
     function updateSyncBadge(text) { const b = document.getElementById('sheet-sync-badge'); if (b) b.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-300"></span> ${text}`; }
+
     async function postToSheet(bodyObj) {
-      if (!sheetApiUrl) return false;
-      try { await fetch(sheetApiUrl, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(bodyObj) }); updateSyncBadge('Sheets OK'); return true; }
-      catch { updateSyncBadge('Lokal'); return false; }
+      const url = (sheetApiUrl || DEFAULT_SHEET_WEBAPP_URL || '').trim();
+      if (!url) { updateSyncBadge('Lokal saja'); return false; }
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(bodyObj)
+        });
+        const text = await res.text();
+        const data = JSON.parse(text);
+        if (data.status === 'ok') { updateSyncBadge('Sheets OK'); return true; }
+        updateSyncBadge('Error Sheets');
+        showToast(data.message || 'Gagal simpan ke Sheets.', 'error');
+        return false;
+      } catch {
+        updateSyncBadge('Gagal Kirim');
+        showToast('Gagal kirim ke Google Sheets. Cek koneksi atau akses Anyone.', 'warning');
+        return false;
+      }
     }
+
     function simpanSheetUrl() {
       sheetApiUrl = document.getElementById('cfg-sheet-url').value.trim();
       localStorage.setItem(LS_KEYS.SHEET_URL, sheetApiUrl);
       showToast('URL Google Sheets disimpan.', 'success');
       if (sheetApiUrl) sinkronkanDariSheet(true);
     }
+
     async function tesKoneksiSheet() {
-      const url = document.getElementById('cfg-sheet-url').value.trim();
+      const url = (document.getElementById('cfg-sheet-url').value.trim() || DEFAULT_SHEET_WEBAPP_URL);
       if (!url) { showToast('Isi URL Web App dulu.', 'warning'); return; }
       try {
-        const res = await fetch(`${url}?action=ping`); const json = await res.json();
+        const res = await fetch(`${url}?action=ping&t=${Date.now()}`, { cache: 'no-store' });
+        const json = await res.json();
         if (json.status === 'ok') {
           const info = document.getElementById('sheet-link-info');
           if (info && json.spreadsheetUrl) info.innerHTML = `Sheets aktif: <a href="${json.spreadsheetUrl}" target="_blank" class="text-kemenkes underline font-semibold">${json.spreadsheetUrl}</a>`;
-          showToast('Terhubung! Spreadsheet siap dipakai.', 'success');
+          showToast('Terhubung ke Daftar Hadir - KOMNAKES RSCM!', 'success');
         } else showToast(json.message || 'Gagal.', 'error');
       } catch { showToast('Gagal terhubung ke Apps Script.', 'error'); }
     }
+
     async function sinkronkanDariSheet(pushLocalIfEmpty = false) {
-      if (!sheetApiUrl) return;
+      const url = (sheetApiUrl || DEFAULT_SHEET_WEBAPP_URL || '').trim();
+      if (!url) return;
       try {
-        const res = await fetch(`${sheetApiUrl}?action=syncAll`); const data = await res.json();
+        const res = await fetch(`${url}?action=syncAll&t=${Date.now()}`, { cache: 'no-store' });
+        const data = await res.json();
         if (data.status === 'ok') {
-          if (data.kegiatanList?.length) kegiatanList = data.kegiatanList;
-          if (data.dataAbsen?.length) dataAbsen = data.dataAbsen;
-          if (data.dataDocs?.length) dataDocs = data.dataDocs;
-          if (data.dataLogs?.length) dataLogs = data.dataLogs.slice(0, 200);
+          if (Array.isArray(data.kegiatanList) && data.kegiatanList.length) kegiatanList = data.kegiatanList;
+          if (Array.isArray(data.dataAbsen)) dataAbsen = data.dataAbsen;
+          if (Array.isArray(data.dataDocs)) dataDocs = data.dataDocs;
+          if (Array.isArray(data.dataLogs) && data.dataLogs.length) dataLogs = data.dataLogs.slice(0, 200);
           saveAllData(false);
-          if (pushLocalIfEmpty && (!data.kegiatanList?.length && !data.dataAbsen?.length)) await postToSheet({ type: 'replaceState', kegiatanList, dataAbsen, dataDocs, dataLogs });
+          if (pushLocalIfEmpty && !data.kegiatanList?.length && kegiatanList.length) {
+            await postToSheet({ type: 'replaceState', kegiatanList, dataAbsen, dataDocs, dataLogs });
+          }
           renderPesertaKegiatanView(); populateFilterTopik(); renderTabelRekap(); renderDaftarKegiatan(); renderLogs();
           updateSyncBadge('Tersinkron');
         }
-      } catch {}
+      } catch { updateSyncBadge('Offline/Lokal'); }
     }
 
     function loadState() {
@@ -589,6 +616,7 @@
       const savedDemo = localStorage.getItem(LS_KEYS.SHOW_DEMO); showDemoButton = savedDemo === null ? true : savedDemo === 'true';
       if (!localStorage.getItem(LS_KEYS.ADMIN_PASS)) localStorage.setItem(LS_KEYS.ADMIN_PASS, DEFAULT_ADMIN_PASS);
     }
+
     function saveAllData(syncRemote = true) {
       localStorage.setItem(LS_KEYS.KEGIATAN_LIST, JSON.stringify(kegiatanList));
       localStorage.setItem(LS_KEYS.ABSEN, JSON.stringify(dataAbsen));
@@ -596,6 +624,7 @@
       localStorage.setItem(LS_KEYS.LOGS, JSON.stringify(dataLogs));
       if (syncRemote && sheetApiUrl) postToSheet({ type: 'replaceState', kegiatanList, dataAbsen, dataDocs, dataLogs });
     }
+
     function addLog(action, detail = '') {
       const item = { id: Date.now() + Math.random(), time: nowWibStr(), action, detail };
       dataLogs.unshift(item); if (dataLogs.length > 200) dataLogs = dataLogs.slice(0, 200);
@@ -618,7 +647,7 @@
     const formatTanggalIndo = (s) => { if (!s) return '-'; const d = new Date(`${s}T00:00:00`); return isNaN(d.getTime()) ? s : new Intl.DateTimeFormat('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(d); };
     const formatWaktuKegiatan = (k) => `${k.jamMulai || '--:--'} ${(k.sampaiSelesai || !k.jamSelesai) ? 'WIB - Selesai' : `- ${k.jamSelesai} WIB`}`;
     function renderLogo() { const saved = localStorage.getItem(LS_KEYS.LOGO); ['header-logo-wrap', 'admin-logo-preview', 'print-logo-wrap'].forEach((id) => { const el = document.getElementById(id); if (!el) return; el.innerHTML = ''; const img = document.createElement('img'); img.src = saved || 'rscmnew.png'; img.alt = 'Kemenkes RSCM'; img.className = 'max-h-full max-w-full w-auto h-auto object-contain block'; img.onerror = () => { el.innerHTML = DEFAULT_LOGO_SVG; }; el.appendChild(img); }); }
-    function handleLogoUpload(e) { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = (ev) => { localStorage.setItem(LS_KEYS.LOGO, ev.target.result); renderLogo(); addLog('Update Logo', f.name); }; r.readAsDataURL(file); }
+    function handleLogoUpload(e) { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = (ev) => { localStorage.setItem(LS_KEYS.LOGO, ev.target.result); renderLogo(); addLog('Update Logo', f.name); }; r.readAsDataURL(f); }
     function resetLogoDefault() { localStorage.removeItem(LS_KEYS.LOGO); renderLogo(); addLog('Reset Logo', 'rscmnew.png'); }
 
     function handleSecretFooterClick() { footerClickCount += 1; clearTimeout(footerClickTimer); footerClickTimer = setTimeout(() => { footerClickCount = 0; }, 2000); if (footerClickCount >= 5) { footerClickCount = 0; isAdminLoggedIn ? switchMode('admin') : bukaModalLogin(); } }
@@ -647,7 +676,7 @@
     function bukaModalDocsKegiatan(id) { const k = kegiatanList.find((x) => x.id === id); if (!k) return; document.getElementById('keg-docs-target-id').value = id; document.getElementById('keg-docs-modal-title').textContent = k.topik; document.getElementById('modal-doc-ratio-preview').classList.add('hidden'); renderModalDocsGallery(id); const m = document.getElementById('keg-docs-modal'); m.classList.remove('hidden'); m.classList.add('flex'); }
     function tutupModalDocsKegiatan() { const m = document.getElementById('keg-docs-modal'); m.classList.add('hidden'); m.classList.remove('flex'); }
     const gcd = (a, b) => (b === 0 ? a : gcd(b, a % b));
-    function readImageWithoutCrop(file) { return new Promise((res, rej) => { const r = new FileReader(); r.onerror = rej; r.onload = (ev) => { const img = new Image(); img.onerror = rej; img.onload = () => { const { width: ow, height: oh } = img, d = gcd(ow, oh), ratioLabel = `${Math.round(ow / d)}:${Math.round(oh / d)}`; let w = ow, h = oh; if (Math.max(w, h) > 1400) { const s = 1400 / Math.max(w, h); w = Math.round(w * s); h = Math.round(h * s); } const cv = document.createElement('canvas'); cv.width = w; cv.height = h; cv.getContext('2d').drawImage(img, 0, 0, w, h); res({ dataUrl: cv.toDataURL('image/jpeg', 0.85), width: ow, height: oh, ratioLabel }); }; img.src = ev.target.result; }; r.readAsDataURL(file); }); }
+    function readImageWithoutCrop(file) { return new Promise((res, rej) => { const r = new FileReader(); r.onerror = rej; r.onload = (ev) => { const img = new Image(); img.onerror = rej; img.onload = () => { const { width: ow, height: oh } = img, d = gcd(ow, oh), ratioLabel = `${Math.round(ow / d)}:${Math.round(oh / d)}`; let w = ow, h = oh; if (Math.max(w, h) > 1000) { const s = 1000 / Math.max(w, h); w = Math.round(w * s); h = Math.round(h * s); } const cv = document.createElement('canvas'); cv.width = w; cv.height = h; cv.getContext('2d').drawImage(img, 0, 0, w, h); res({ dataUrl: cv.toDataURL('image/jpeg', 0.72), width: ow, height: oh, ratioLabel }); }; img.src = ev.target.result; }; r.readAsDataURL(file); }); }
     async function previewSelectedDocRatios(e) { const files = Array.from(e.target.files || []), wrap = document.getElementById('modal-doc-ratio-preview'); const chips = []; for (const f of files) { try { const info = await readImageWithoutCrop(f); chips.push(`<span class="px-2 py-1 rounded bg-white border border-emerald-200 text-[11px] font-semibold">${f.name} • ${info.ratioLabel}</span>`); } catch {} } wrap.innerHTML = chips.join(''); wrap.classList.toggle('hidden', !chips.length); wrap.classList.add('flex'); }
     async function tambahDokumentasiKegiatan(e) { e.preventDefault(); pushUndoSnapshot('unggah foto'); const id = Number(document.getElementById('keg-docs-target-id').value), files = Array.from(document.getElementById('modal-doc-files').files || []), caption = document.getElementById('modal-doc-caption').value.trim() || 'Dokumentasi', ts = nowWibStr(); for (const f of files) { const info = await readImageWithoutCrop(f); dataDocs.unshift({ id: Date.now() + Math.random(), kegiatanId: id, caption, timestamp: ts, dataUrl: info.dataUrl, ratioLabel: info.ratioLabel }); } saveAllData(); e.target.reset(); document.getElementById('modal-doc-ratio-preview').classList.add('hidden'); renderModalDocsGallery(id); renderDaftarKegiatan(); addLog('Unggah Foto', `${files.length} foto`); }
     function renderModalDocsGallery(id) { const docs = dataDocs.filter((d) => d.kegiatanId === id), g = document.getElementById('modal-doc-gallery'); g.innerHTML = docs.length ? docs.map((d) => `<div class="bg-white rounded-xl border overflow-hidden"><div class="bg-gray-100 relative flex items-center justify-center max-h-[240px] cursor-zoom-in" onclick="bukaLightbox('${d.dataUrl}','${(d.caption||'').replace(/'/g,"\\'")}','${d.ratioLabel||''} • ${d.timestamp}')"><img src="${d.dataUrl}" class="max-h-[240px] w-full object-contain" /><button type="button" onclick="event.stopPropagation();hapusDokumentasi(${d.id},${id})" class="absolute top-2 right-2 w-7 h-7 rounded-full bg-red-600 text-white text-xs"><i class="fa-solid fa-trash-can"></i></button></div><div class="p-2.5"><p class="text-xs font-bold">${d.caption}</p><p class="text-[10px] text-gray-500">${d.ratioLabel||''} • ${d.timestamp}</p></div></div>`).join('') : `<div class="col-span-full text-center py-6 text-xs text-gray-400">Belum ada foto.</div>`; }
@@ -669,16 +698,23 @@
     function resizeSignatureCanvas() { if (!sigCanvas) return; const r = sigCanvas.getBoundingClientRect(); if (!r.width) return; const ratio = Math.max(window.devicePixelRatio || 1, 1); sigCanvas.width = r.width * ratio; sigCanvas.height = r.height * ratio; sigCtx.setTransform(ratio, 0, 0, ratio, 0, 0); sigCtx.strokeStyle = '#0f172a'; sigCtx.lineWidth = 2.4; hasSigned = false; document.getElementById('sig-placeholder').classList.remove('hidden'); }
     function clearSignature() { if (!sigCtx || !sigCanvas) return; sigCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.height); hasSigned = false; document.getElementById('sig-placeholder').classList.remove('hidden'); }
 
-    function submitAbsensi(e) {
-      e.preventDefault(); const kendala = document.getElementById('chk-kendala-ttd').checked;
+    async function submitAbsensi(e) {
+      e.preventDefault();
+      const kendala = document.getElementById('chk-kendala-ttd').checked;
       if (!kendala && !hasSigned) { showToast('Bubuhkan TTD atau centang kendala perangkat.', 'warning'); return; }
+      const btn = document.getElementById('btn-submit-absen');
+      btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Menyimpan...';
+
       const k = getPesertaSelectedKegiatan(), nama = document.getElementById('input-nama').value.trim();
       const jam = new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date()) + ' WIB';
       const item = { id: Date.now(), kegiatanId: k.id, topik: k.topik, nama, unit: document.getElementById('input-unit').value.trim(), jabatan: document.getElementById('input-jabatan').value.trim(), jamHadir: jam, modeTtd: kendala ? 'Pernyataan Digital' : 'TTD Digital', signature: kendala ? '' : sigCanvas.toDataURL('image/png') };
+
       dataAbsen.push(item); saveAllData(false);
-      if (sheetApiUrl) postToSheet({ type: 'absen', item });
+      const ok = await postToSheet({ type: 'absen', item });
+      btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Kirim Daftar Hadir';
       updateNextNomorUrut(); e.target.reset(); toggleKendalaTTD(); clearSignature();
-      addLog('Absensi Peserta', `${nama} (${k.topik})`); showToast('Daftar hadir berhasil tercatat!', 'success');
+      addLog('Absensi Peserta', `${nama} (${k.topik})`);
+      showToast(ok ? 'Daftar hadir tersimpan ke Google Sheets!' : 'Tersimpan lokal (cek koneksi Sheets).', ok ? 'success' : 'warning');
     }
 
     function populateFilterTopik() { const s = document.getElementById('filter-topik'), cur = s.value, set = new Set(kegiatanList.map((k) => k.topik)); dataAbsen.forEach((d) => set.add(d.topik)); s.innerHTML = '<option value="ALL">Semua Kegiatan</option>'; set.forEach((t) => { const o = document.createElement('option'); o.value = t; o.textContent = t; s.appendChild(o); }); if ([...s.options].some((o) => o.value === cur)) s.value = cur; }
@@ -731,7 +767,10 @@
     window.addEventListener('DOMContentLoaded', () => {
       loadState(); renderLogo(); applyDemoToggleUI(); renderPesertaKegiatanView(); populateFilterTopik(); renderTabelRekap(); renderDaftarKegiatan(); renderLogs(); updateUndoRedoButtons(); initSignaturePad(); updateClock();
       setInterval(() => { updateClock(); checkReminder(); }, 1000);
-      if (sheetApiUrl) sinkronkanDariSheet(false);
+      if (sheetApiUrl) {
+        sinkronkanDariSheet(false);
+        setInterval(() => { if (!document.hidden) sinkronkanDariSheet(false); }, 15000);
+      }
     });
     window.addEventListener('resize', () => { if (!document.getElementById('section-peserta').classList.contains('hidden')) resizeSignatureCanvas(); });
   </script>
