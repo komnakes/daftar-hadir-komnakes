@@ -401,7 +401,7 @@
       </div>
 
       <!-- TAB PENGATURAN + SHEETS -->
-      <div id="admin-tab-pengaturan" class="hidden grid grid-cols-1 lg:grid-cols-3 gap-5">
+      <div id="admin-tab-pengaturan" class="hidden grid-cols-1 lg:grid-cols-3 gap-5">
         <div class="space-y-5">
           <div class="bg-white rounded-2xl shadow-sm border border-emerald-100 p-5 space-y-3.5">
             <h3 class="font-bold text-gray-900 text-base">Logo Kemenkes RSCM</h3>
@@ -437,9 +437,9 @@
 
       <!-- TAB QR -->
       <div id="admin-tab-qr" class="hidden bg-white rounded-2xl shadow-sm border border-emerald-100 p-5 sm:p-6 max-w-2xl mx-auto text-center space-y-5">
-        <div><span class="inline-block px-3 py-1 rounded-full bg-kemenkes-soft text-kemenkes text-xs font-bold mb-2">Siap Embed di Google Sites</span><h2 class="font-bold text-gray-900 text-lg sm:text-xl">Reusable QR Code Daftar Hadir</h2></div>
+        <div><span class="inline-block px-3 py-1 rounded-full bg-kemenkes-soft text-kemenkes text-xs font-bold mb-2">Siap Cetak Tent Card</span><h2 class="font-bold text-gray-900 text-lg sm:text-xl">Reusable QR Code Daftar Hadir</h2></div>
         <div class="max-w-md mx-auto flex flex-col sm:flex-row gap-2">
-          <input type="url" id="qr-url-input" placeholder="https://sites.google.com/view/..." class="flex-1 px-3 py-2 rounded-xl border border-gray-300 text-xs" />
+          <input type="url" id="qr-url-input" placeholder="https://komnakes.github.io/daftar-hadir-komnakes/" class="flex-1 px-3 py-2 rounded-xl border border-gray-300 text-xs" />
           <button type="button" onclick="generateQRCode()" class="px-4 py-2 rounded-xl bg-kemenkes text-white text-xs font-bold">Perbarui</button>
         </div>
         <div class="bg-kemenkes-soft/50 border border-emerald-200 rounded-2xl p-5 inline-block mx-auto">
@@ -618,7 +618,7 @@
     const formatTanggalIndo = (s) => { if (!s) return '-'; const d = new Date(`${s}T00:00:00`); return isNaN(d.getTime()) ? s : new Intl.DateTimeFormat('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(d); };
     const formatWaktuKegiatan = (k) => `${k.jamMulai || '--:--'} ${(k.sampaiSelesai || !k.jamSelesai) ? 'WIB - Selesai' : `- ${k.jamSelesai} WIB`}`;
     function renderLogo() { const saved = localStorage.getItem(LS_KEYS.LOGO); ['header-logo-wrap', 'admin-logo-preview', 'print-logo-wrap'].forEach((id) => { const el = document.getElementById(id); if (!el) return; el.innerHTML = ''; const img = document.createElement('img'); img.src = saved || 'rscmnew.png'; img.alt = 'Kemenkes RSCM'; img.className = 'max-h-full max-w-full w-auto h-auto object-contain block'; img.onerror = () => { el.innerHTML = DEFAULT_LOGO_SVG; }; el.appendChild(img); }); }
-    function handleLogoUpload(e) { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = (ev) => { localStorage.setItem(LS_KEYS.LOGO, ev.target.result); renderLogo(); addLog('Update Logo', f.name); }; r.readAsDataURL(f); }
+    function handleLogoUpload(e) { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = (ev) => { localStorage.setItem(LS_KEYS.LOGO, ev.target.result); renderLogo(); addLog('Update Logo', f.name); }; r.readAsDataURL(file); }
     function resetLogoDefault() { localStorage.removeItem(LS_KEYS.LOGO); renderLogo(); addLog('Reset Logo', 'rscmnew.png'); }
 
     function handleSecretFooterClick() { footerClickCount += 1; clearTimeout(footerClickTimer); footerClickTimer = setTimeout(() => { footerClickCount = 0; }, 2000); if (footerClickCount >= 5) { footerClickCount = 0; isAdminLoggedIn ? switchMode('admin') : bukaModalLogin(); } }
